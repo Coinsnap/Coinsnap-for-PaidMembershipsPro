@@ -33,5 +33,10 @@ ok($GLOBALS['deactivated'] === ['coinsnap-for-paid-memberships-pro/coinsnap-for-
 ok(hooked('admin_notices', 'coinsnappmpro_dependency_notice'), 'the admin gets the "requires Paid Memberships Pro" notice');
 ok($output === '', 'nothing is printed while plugins load');
 
+ob_start();
+coinsnappmpro_dependency_notice();
+$notice = ob_get_clean();
+ok(strpos($notice, 'paidmembershipspro.com') !== false, 'the notice says where to get Paid Memberships Pro');
+
 echo $fail ? "FAILED: $fail\n" : "ALL PASS\n";
 exit($fail ? 1 : 0);

@@ -58,7 +58,7 @@ function coinsnappmpro_dependency_check(){
 
 function coinsnappmpro_dependency_notice(){?>
     <div class="notice notice-error">
-        <p><?php echo esc_html_e('Bitcoin payment for Paid Memberships Pro plugin requires Paid Memberships Pro to be installed and activated.','coinsnap-for-paid-memberships-pro'); ?></p>
+        <p><?php esc_html_e('Bitcoin payment for Paid Memberships Pro was deactivated: it needs the Paid Memberships Pro plugin, installed and active. Paid Memberships Pro is not in the WordPress.org plugin directory; download it from paidmembershipspro.com, activate it, then activate this plugin again.','coinsnap-for-paid-memberships-pro'); ?></p>
     </div>
     <?php
 }

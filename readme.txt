@@ -61,7 +61,7 @@ Use Coinsnap for Paid Memberships Pro for:
 
 = How it works =
 
-1. Install and activate Paid Memberships Pro.
+1. Install and activate Paid Memberships Pro. It is no longer in the WordPress.org plugin directory: download it from https://www.paidmembershipspro.com/ and upload the ZIP under Plugins → Add New → Upload Plugin.
 2. Install and activate Coinsnap for Paid Memberships Pro.
 3. Go to **Memberships → Settings → Payments**.
 4. Select Coinsnap as a payment gateway.
@@ -136,7 +136,7 @@ Coinsnap charges a **1% transaction fee**. The fee is handled separately through
 
 == Installation ==
 
-1. Install and activate **Paid Memberships Pro**.
+1. Install and activate **Paid Memberships Pro**. It is no longer in the WordPress.org plugin directory: download it from https://www.paidmembershipspro.com/ and upload the ZIP under **Plugins → Add New → Upload Plugin**.
 2. In WordPress, go to **Plugins → Add New**.
 3. Search for **Bitcoin payment for Paid Memberships Pro**.
 4. Install and activate the Coinsnap add-on.
