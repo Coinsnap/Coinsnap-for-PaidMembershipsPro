@@ -49,6 +49,11 @@ function wp_remote_request($url, $args) {
     if ($m === 'GET' && preg_match('#/webhooks/(\w+)$#', $url, $mm)) {
         return isset($GLOBALS['t_webhooks'][$mm[1]]) ? $json($GLOBALS['t_webhooks'][$mm[1]]) : $json(['message' => "Webhook doesn't exist"], 400);
     }
+    if ($m === 'DELETE' && preg_match('#/webhooks/(\w+)$#', $url, $mm)) {
+        if (!isset($GLOBALS['t_webhooks'][$mm[1]])) { return $json(['errors' => [['message' => 'Webhook not found.']]], 404); }
+        unset($GLOBALS['t_webhooks'][$mm[1]]);
+        return ['response' => ['code' => 204], 'body' => ''];
+    }
     if ($m === 'POST' && substr($url, -9) === '/webhooks') {
         $GLOBALS['t_posts']++;
         if ($GLOBALS['t_create'] !== null) { return $json($GLOBALS['t_create'][1], $GLOBALS['t_create'][0]); }

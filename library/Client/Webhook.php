@@ -147,7 +147,8 @@ class Webhook extends AbstractClient {
         $method = 'DELETE';
         $response = $this->getHttpClient()->request($method, $url, $headers);
 
-        if ($response->getStatus() !== 200) {
+        // Coinsnap answers a successful delete with 204.
+        if ($response->getStatus() !== 204 && $response->getStatus() !== 200) {
             throw $this->getExceptionByStatusCode(esc_html($method), esc_url($url), (int)esc_html($response->getStatus()), esc_html($response->getBody()));
         }
     }
