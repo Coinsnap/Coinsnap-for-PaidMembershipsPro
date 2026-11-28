@@ -93,7 +93,10 @@ function coinsnappmpro_init(){
     $gatewayFile = coinsnappmpro_pmpro_dir() . '/classes/gateways/class.pmprogateway.php';
     if(coinsnappmpro_pmpro_dir() === '' || !file_exists($gatewayFile)){
         coinsnappmpro_dependency_check();
-        coinsnappmpro_dependency_notice();
+        // Shown with the admin notices. Printed here, it landed before the page and its headers, also for visitors.
+        if (!has_action('admin_notices', 'coinsnappmpro_dependency_notice')) {
+            add_action('admin_notices', 'coinsnappmpro_dependency_notice');
+        }
         return;
     }
     
@@ -105,7 +108,7 @@ function coinsnappmpro_init(){
     
     if (!class_exists('PMProGateway')) {
         
-        coinsnappmpro_dependency_notice();
+        add_action('admin_notices', 'coinsnappmpro_dependency_notice');
         return;
     }    
     
