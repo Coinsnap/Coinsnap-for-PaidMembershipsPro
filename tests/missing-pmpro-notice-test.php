@@ -22,6 +22,7 @@ function esc_html_e($s, $d = null) { echo $s; }
 
 require dirname(__DIR__) . '/coinsnap-for-paid-memberships-pro.php';
 
+$_GET['activate'] = 'true';
 ob_start();
 coinsnappmpro_init();
 $output = ob_get_clean();
@@ -32,6 +33,7 @@ function ok($c, $m) { global $fail; echo ($c ? 'PASS ' : 'FAIL ') . $m . "\n"; i
 ok($GLOBALS['deactivated'] === ['coinsnap-for-paid-memberships-pro/coinsnap-for-paid-memberships-pro.php'], 'the plugin deactivates itself without Paid Memberships Pro');
 ok(hooked('admin_notices', 'coinsnappmpro_dependency_notice'), 'the admin gets the "requires Paid Memberships Pro" notice');
 ok($output === '', 'nothing is printed while plugins load');
+ok(!isset($_GET['activate']), '"Plugin activated." is not printed next to the notice');
 
 ob_start();
 coinsnappmpro_dependency_notice();

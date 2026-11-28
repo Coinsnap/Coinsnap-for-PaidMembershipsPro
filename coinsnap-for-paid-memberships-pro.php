@@ -52,6 +52,8 @@ function coinsnappmpro_dependency_check(){
     if (coinsnappmpro_pmpro_dir() === '') {
         add_action('admin_notices', 'coinsnappmpro_dependency_notice');
         deactivate_plugins(plugin_basename(__FILE__));
+        // Without this WordPress prints "Plugin activated." next to the notice.
+        unset($_GET['activate']);
     }
 }
 
