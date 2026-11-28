@@ -43,8 +43,13 @@ require_once(dirname(__FILE__) . "/includes/Signature.php");
 require_once(dirname(__FILE__) . "/includes/InvoiceDecision.php");
 require_once(dirname(__FILE__) . "/includes/WebhookHandler.php");
 
+// Paid Memberships Pro's own folder. It is not always "paid-memberships-pro": a download from GitHub unpacks under another name.
+function coinsnappmpro_pmpro_dir(){
+    return defined('PMPRO_DIR') ? PMPRO_DIR : '';
+}
+
 function coinsnappmpro_dependency_check(){
-    if (!is_plugin_active('paid-memberships-pro/paid-memberships-pro.php')) {
+    if (coinsnappmpro_pmpro_dir() === '') {
         add_action('admin_notices', 'coinsnappmpro_dependency_notice');
         deactivate_plugins(plugin_basename(__FILE__));
     }
@@ -85,7 +90,8 @@ add_action('plugins_loaded', 'coinsnappmpro_init');
 
 function coinsnappmpro_init(){
     
-    if(!file_exists(WP_CONTENT_DIR . '/plugins/paid-memberships-pro/classes/gateways/class.pmprogateway.php')){
+    $gatewayFile = coinsnappmpro_pmpro_dir() . '/classes/gateways/class.pmprogateway.php';
+    if(coinsnappmpro_pmpro_dir() === '' || !file_exists($gatewayFile)){
         coinsnappmpro_dependency_check();
         coinsnappmpro_dependency_notice();
         return;
@@ -93,7 +99,7 @@ function coinsnappmpro_init(){
     
     coinsnappmpro_dependency_check();
     
-    require_once WP_CONTENT_DIR . '/plugins/paid-memberships-pro/classes/gateways/class.pmprogateway.php';
+    require_once $gatewayFile;
     require_once(dirname(__FILE__) . "/coinsnap-for-pmpro-class.php");
     new PMProGateway_coinsnap();
     
