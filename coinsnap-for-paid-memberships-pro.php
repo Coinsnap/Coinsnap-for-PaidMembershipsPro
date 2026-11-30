@@ -43,17 +43,24 @@ require_once(dirname(__FILE__) . "/includes/Signature.php");
 require_once(dirname(__FILE__) . "/includes/InvoiceDecision.php");
 require_once(dirname(__FILE__) . "/includes/WebhookHandler.php");
 
+// Paid Memberships Pro's own folder. It is not always "paid-memberships-pro": a download from GitHub unpacks under another name.
+function coinsnappmpro_pmpro_dir(){
+    return defined('PMPRO_DIR') ? PMPRO_DIR : '';
+}
+
 function coinsnappmpro_dependency_check(){
-    if (!is_plugin_active('paid-memberships-pro/paid-memberships-pro.php')) {
+    if (coinsnappmpro_pmpro_dir() === '') {
         add_action('admin_notices', 'coinsnappmpro_dependency_notice');
         deactivate_plugins(plugin_basename(__FILE__));
+        // Without this WordPress prints "Plugin activated." next to the notice.
+        unset($_GET['activate']);
     }
 }
 
 
 function coinsnappmpro_dependency_notice(){?>
     <div class="notice notice-error">
-        <p><?php echo esc_html_e('Bitcoin payment for Paid Memberships Pro plugin requires Paid Memberships Pro to be installed and activated.','coinsnap-for-paid-memberships-pro'); ?></p>
+        <p><?php esc_html_e('Bitcoin payment for Paid Memberships Pro was deactivated: it needs the Paid Memberships Pro plugin, installed and active. Paid Memberships Pro is not in the WordPress.org plugin directory; download it from paidmembershipspro.com, activate it, then activate this plugin again.','coinsnap-for-paid-memberships-pro'); ?></p>
     </div>
     <?php
 }
@@ -85,21 +92,25 @@ add_action('plugins_loaded', 'coinsnappmpro_init');
 
 function coinsnappmpro_init(){
     
-    if(!file_exists(WP_CONTENT_DIR . '/plugins/paid-memberships-pro/classes/gateways/class.pmprogateway.php')){
+    $gatewayFile = coinsnappmpro_pmpro_dir() . '/classes/gateways/class.pmprogateway.php';
+    if(coinsnappmpro_pmpro_dir() === '' || !file_exists($gatewayFile)){
         coinsnappmpro_dependency_check();
-        coinsnappmpro_dependency_notice();
+        // Shown with the admin notices. Printed here, it landed before the page and its headers, also for visitors.
+        if (!has_action('admin_notices', 'coinsnappmpro_dependency_notice')) {
+            add_action('admin_notices', 'coinsnappmpro_dependency_notice');
+        }
         return;
     }
     
     coinsnappmpro_dependency_check();
     
-    require_once WP_CONTENT_DIR . '/plugins/paid-memberships-pro/classes/gateways/class.pmprogateway.php';
+    require_once $gatewayFile;
     require_once(dirname(__FILE__) . "/coinsnap-for-pmpro-class.php");
     new PMProGateway_coinsnap();
     
     if (!class_exists('PMProGateway')) {
         
-        coinsnappmpro_dependency_notice();
+        add_action('admin_notices', 'coinsnappmpro_dependency_notice');
         return;
     }    
     
