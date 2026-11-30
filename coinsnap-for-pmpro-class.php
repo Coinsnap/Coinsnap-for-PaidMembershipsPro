@@ -11,6 +11,8 @@ use Coinsnap\Client\Webhook;
         public const BTCPAY_WEBHOOK_EVENTS = ['InvoiceCreated','InvoiceExpired','InvoiceSettled','InvoiceProcessing','InvoiceInvalid'];
         private static $btcpayUrlChanged = false;
         private static $btcpayKeyRefused = false;
+        // Why the API refused the last webhook registration, for the admin's connection check.
+        private static $webhookRefusal = '';
 			
 	public function __construct($gateway = null){
             $this->gateway = $gateway;
@@ -203,11 +205,16 @@ use Coinsnap\Client\Webhook;
                     $webhook = self::registerWebhook(self::getApiUrl(), self::getApiKey(), self::getStoreId());
                     $response['result'] = (bool)$webhook;
                     $response['message'] = $webhook ? $_message_connected.' ('.$connectionData.')' : $_message_disconnected.' (Webhook)';
+                    if (!$webhook && self::$webhookRefusal !== '') {
+                        $response['message'] .= ': ' . esc_html(self::$webhookRefusal);
+                    }
                 }
                 catch (\Throwable $e) {
+                    $reason = self::apiReason($e);
+                    error_log(sprintf('Coinsnap: the connection check failed (status %d)%s', (int) $e->getCode(), $reason !== '' ? ': ' . $reason : ''));
                     $response = [
                             'result' => false,
-                            'message' => __('PMPro: API connection is not established', 'coinsnap-for-paid-memberships-pro')
+                            'message' => __('PMPro: API connection is not established', 'coinsnap-for-paid-memberships-pro') . ($reason !== '' ? ': ' . esc_html($reason) : '')
                     ];
                 }
 
@@ -662,6 +669,9 @@ use Coinsnap\Client\Webhook;
                         $walletMessage
                     )->getData();
                 } catch (\Throwable $e) {
+                    // The reason goes to the log only; the member sees the generic message below.
+                    $reason = self::apiReason($e);
+                    error_log(sprintf('Coinsnap: the invoice could not be created (status %d)%s', (int) $e->getCode(), $reason !== '' ? ': ' . $reason : ''));
                     $invoiceData = [];
                 }
 
@@ -858,14 +868,27 @@ use Coinsnap\Client\Webhook;
             return false;
         }
 
+        // The API's own reason for a refusal ("Webhook URL must be a valid HTTPS URL."), as short plain text.
+        // Only the "message" field of the answer: never the request, the key or the rest of the body.
+        public static function apiReason(\Throwable $e): string {
+            if (!$e instanceof \Coinsnap\Exception\RequestException) {
+                return '';
+            }
+            $body = json_decode(wp_specialchars_decode($e->getResponseBody(), ENT_QUOTES), true);
+            $message = (is_array($body) && isset($body['message']) && is_string($body['message'])) ? $body['message'] : '';
+            return substr(trim(wp_strip_all_tags($message)), 0, 200);
+        }
+
         public static function registerWebhook(string $apiUrl, $apiKey, $storeId): bool {
+            self::$webhookRefusal = '';
             try {
                 $whClient = new Webhook($apiUrl, $apiKey);
                 $webhook_events = (self::get_payment_provider() === 'btcpay')? self::BTCPAY_WEBHOOK_EVENTS : self::COINSNAP_WEBHOOK_EVENTS;
                 $webhook = $whClient->createWebhook($storeId, self::get_webhook_url(), $webhook_events, null)->getData();
             }
             catch (\Throwable $e) {
-                error_log(sprintf('Coinsnap: the webhook could not be registered (status %d)', (int) $e->getCode()));
+                self::$webhookRefusal = self::apiReason($e);
+                error_log(sprintf('Coinsnap: the webhook could not be registered (status %d)%s', (int) $e->getCode(), self::$webhookRefusal !== '' ? ': ' . self::$webhookRefusal : ''));
                 return false;
             }
             if (empty($webhook['id']) || empty($webhook['secret'])) {

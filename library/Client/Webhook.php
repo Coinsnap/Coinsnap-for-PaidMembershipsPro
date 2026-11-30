@@ -147,7 +147,8 @@ class Webhook extends AbstractClient {
         $method = 'DELETE';
         $response = $this->getHttpClient()->request($method, $url, $headers);
 
-        if ($response->getStatus() !== 200) {
+        // Coinsnap answers a successful delete with 204.
+        if ($response->getStatus() !== 204 && $response->getStatus() !== 200) {
             throw $this->getExceptionByStatusCode(esc_html($method), esc_url($url), (int)esc_html($response->getStatus()), esc_html($response->getBody()));
         }
     }
@@ -172,6 +173,10 @@ class Webhook extends AbstractClient {
                 $r[] = $item;
             }
             return $r;
+        }
+        // Coinsnap answers 400 "No webhooks found." for a store without webhooks: an empty list, not an error.
+        elseif ($response->getStatus() === 400 && stripos((string) $response->getBody(), 'No webhooks found') !== false) {
+            return [];
         } else {
             throw $this->getExceptionByStatusCode(esc_html($method), esc_url($url), (int)esc_html($response->getStatus()), esc_html($response->getBody()));
         }
