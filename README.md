@@ -43,7 +43,7 @@ WordPress.org currently lists:
 - Tested up to **WordPress 7.0.4**
 - Paid Memberships Pro compatibility tested up to **3.7.3**
 
-> **Developer note:** the current GitHub `main` branch still identifies the plugin as version **1.0.5**, tested with WordPress 6.9 and Paid Memberships Pro 3.7.1. The repository code metadata and public WordPress.org release should be synchronized separately.
+> **Developer note:** the current GitHub `main` branch identifies the plugin as version **1.1.1**, which is not published on WordPress.org yet. Its plugin file header still lists WordPress 6.9 and Paid Memberships Pro 3.7.1. The repository code metadata and public WordPress.org release should be synchronized separately.
 
 ## Typical use cases
 
@@ -220,6 +220,17 @@ Coinsnap charges a 1% transaction fee.
 
 ## Changelog
 
+### 1.1.1 (2026-12-01)
+- Fix: A new Coinsnap store that has no webhook yet can be connected. Before, the connection check said "API connection is not established" and the webhook was never registered.
+- Fix: Coinsnap payments no longer need the CoinGecko exchange rates service. Before, checkout and the connection check failed when that service was down or limited requests. With BTCPay Server the rates are still loaded.
+- Fix: When the payment server refuses the webhook or the connection, the connection check shows its reason, for example "Webhook URL must be a valid HTTPS URL." The reason for a refused webhook or invoice is also written to the PHP error log. Members still see only a general message.
+- Fix: The log no longer says "a stale webhook could not be deleted" when the old webhook was deleted.
+- Fix: Paid Memberships Pro is found when it is installed in a folder with another name (for example after a download from GitHub). Before, the plugin said Paid Memberships Pro was missing and deactivated itself.
+- Fix: The "Paid Memberships Pro is missing" message is shown with the admin notices, says where to download Paid Memberships Pro, and no longer appears next to "Plugin activated." Before, it was printed above the page, also for visitors.
+- Fix: A new order no longer makes Coinsnap the site's default gateway, and the checkout of other gateways keeps its billing address and payment fields.
+- Added: Each invoice carries the order number, the membership level, totals, tax, discount code, billing period and the member's name, email, phone and billing address, so a payment can be matched to its order in the Coinsnap or BTCPay Server dashboard. The plugin has no setting to switch this off.
+- After updating: if the connection check said "API connection is not established", open Memberships → Settings → Payments once. The connection check then registers the webhook. The site must be reachable over HTTPS.
+
 ### 1.1.0 (2026-11-16)
 - Security: Webhooks are verified with the timestamped X-Coinsnap-Signature header (Coinsnap) or BTCPay-Sig (BTCPay Server), with a timing-safe comparison. A missing webhook secret rejects every webhook.
 - Security: A membership is granted only when the invoice is settled, was created by this plugin for that order, and matches the amount and currency it asked for; and only once per order. Before, any invoice in the store with a matching order ID changed the order, and every repeated webhook granted the membership again.
@@ -227,7 +238,7 @@ Coinsnap charges a 1% transaction fee.
 - Security: If the invoice cannot be created at checkout, the checkout stops with an error. Before, an error at this step could let Paid Memberships Pro grant the membership without a payment.
 - Security: The BTCPay Server setup callback only accepts a one-time code issued by the settings page, and the server URL is saved only together with a verified key. Before, anyone could post an API key and switch the site to their own BTCPay store.
 - Security: The API key fields no longer show the saved key; leave them empty to keep it. A BTCPay key is not kept when the server URL changes.
-- Security: The library no longer sends an Access-Control-Allow-Origin: * header, and API error replies are no longer copied into error messages.
+- Security: The library no longer sends an Access-Control-Allow-Origin: * header, and API error replies are no longer copied into error messages. In wp-admin only the payment server's short reason is shown.
 - Security: The BTCPay Server setup callback asks BTCPay what the received key may do (GET /api/v1/api-keys/current) and accepts only a key limited to one store with the permissions the plugin needs. Before, it trusted the permissions and store ID posted with the key, so someone with an account on the merchant's BTCPay server could save their own store's key.
 - Security: A BTCPay API key pasted on the settings page is saved only if BTCPay confirms it is limited to the configured store. The setup wizard asks only for the permissions the plugin uses.
 - Security: Viewing the payment settings page no longer checks, deletes or re-registers the webhook; only the connection check (administrator and nonce) does.
