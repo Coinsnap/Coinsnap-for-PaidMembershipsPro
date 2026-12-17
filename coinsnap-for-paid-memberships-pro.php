@@ -9,7 +9,6 @@
  * Text Domain:     coinsnap-for-paid-memberships-pro
  * Domain Path:     /languages
  * Requires PHP:    7.4
- * Tested up to:    6.9
  * Requires at least: 5.2
  * PMPro tested up to: 3.7.1
  * License:         GPL2
