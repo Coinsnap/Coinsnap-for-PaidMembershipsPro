@@ -4,7 +4,7 @@ Tags: bitcoin, lightning, paid memberships pro, membership, btcpay
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -215,6 +215,13 @@ Coinsnap charges a 1% transaction fee.
 10. Successful payment and membership activation
 
 == Changelog ==
+
+= 1.1.2 :: 2026-12-17 =
+* Fix: With several Coinsnap plugins active on one site, the connection check in the settings could fail.
+* Update: "Redirect after payment" is switched on by default. Sites that saved it as off keep it off.
+* Fix: The payment button at checkout shows a default text when none is set.
+* Update: Invoices carry the plugin name and the WordPress version, so payments are easier to match in Coinsnap or BTCPay Server.
+* Fix: Issues reported by the WordPress Plugin Check are resolved.
 
 = 1.1.1 :: 2026-12-01 =
 * Fix: A new Coinsnap store that has no webhook yet can be connected. Before, the connection check said "API connection is not established" and the webhook was never registered.
