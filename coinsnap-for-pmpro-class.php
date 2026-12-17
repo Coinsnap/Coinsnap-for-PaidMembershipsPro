@@ -39,7 +39,7 @@ use Coinsnap\Client\Webhook;
             if (is_admin()) {
                     add_action('admin_notices', ['PMProGateway_coinsnap', 'coinsnap_notice']);
                     add_action('admin_enqueue_scripts', ['PMProGateway_coinsnap', 'enqueueAdminScripts'] );
-                    add_action('wp_ajax_coinsnap_connection_handler', ['PMProGateway_coinsnap', 'coinsnapConnectionHandler'] );
+                    add_action('wp_ajax_coinsnappmpro_connection_handler', ['PMProGateway_coinsnap', 'coinsnapConnectionHandler'] );
                     add_action('wp_ajax_pmpro_btcpay_server_apiurl_handler', ['PMProGateway_coinsnap', 'btcpayApiUrlHandler']);
                     add_filter('pre_update_option_pmpro_btcpay_server_url', ['PMProGateway_coinsnap', 'noteBtcpayUrlChange'], 10, 2);
                     add_filter('pre_update_option_pmpro_coinsnap_api_key', ['PMProGateway_coinsnap', 'keepStoredApiKey'], 10, 3);

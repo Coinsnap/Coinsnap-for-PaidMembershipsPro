@@ -11,7 +11,7 @@ jQuery(function ($) {
     
         let ajaxurl = coinsnappmpro_ajax['ajax_url'];
         let data = {
-            action: 'coinsnap_connection_handler',
+            action: 'coinsnappmpro_connection_handler',
             _wpnonce: coinsnappmpro_ajax['nonce']
         };
 
