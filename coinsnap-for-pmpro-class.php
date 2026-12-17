@@ -804,7 +804,14 @@ use Coinsnap\Client\Webhook;
         }
                 
         public static function getButtonText() {
-            return (self::get_payment_provider() === 'btcpay')? pmpro_getOption( 'btcpay_button_text') : pmpro_getOption( 'coinsnap_button_text');
+            $text = (self::get_payment_provider() === 'btcpay')? pmpro_getOption( 'btcpay_button_text') : pmpro_getOption( 'coinsnap_button_text');
+            // Never saved yet: the settings page shows this default, so the checkout button uses it too.
+            if (!is_string($text) || trim($text) === '') {
+                $text = (self::get_payment_provider() === 'btcpay')
+                    ? __('BTCPay server (Bitcoin)', 'coinsnap-for-paid-memberships-pro')
+                    : __('Coinsnap (Bitcoin + Lightning)', 'coinsnap-for-paid-memberships-pro');
+            }
+            return $text;
         }
 	
         //  =============================== WEBHOOKS =======================================
