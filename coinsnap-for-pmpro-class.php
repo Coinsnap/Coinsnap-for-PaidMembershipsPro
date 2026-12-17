@@ -768,6 +768,8 @@ use Coinsnap\Client\Webhook;
                 'taxTotal' => $tax > 0 ? $tax : null,
                 'platform' => 'paidmembershipspro',
                 'pluginVersion' => COINSNAPPMPRO_PLUGIN_VERSION,
+                'plugin' => 'coinsnap-for-paid-memberships-pro',
+                'wpVersion' => get_bloginfo('version'),
                 'language' => function_exists('determine_locale') ? determine_locale() : get_locale(),
             ]);
         }
