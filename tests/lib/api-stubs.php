@@ -15,6 +15,8 @@ $GLOBALS['t_list'] = null;       // [status, body] overrides the answer to the l
 $GLOBALS['t_create'] = null;     // [status, body] overrides the answer to the create call
 $GLOBALS['t_invoice'] = null;    // [status, body] overrides the answer to the create-invoice call
 $GLOBALS['t_posts'] = 0;
+// The library reads the host with wp_parse_url() (Plugin Check asks for it instead of parse_url()).
+if (!function_exists('wp_parse_url')) { function wp_parse_url($url, $component = -1) { return parse_url($url, $component); } }
 function add_action(...$a) {}
 function add_filter(...$a) {}
 function is_admin() { return true; }
