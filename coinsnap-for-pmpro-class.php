@@ -39,7 +39,7 @@ use Coinsnap\Client\Webhook;
             if (is_admin()) {
                     add_action('admin_notices', ['PMProGateway_coinsnap', 'coinsnap_notice']);
                     add_action('admin_enqueue_scripts', ['PMProGateway_coinsnap', 'enqueueAdminScripts'] );
-                    add_action('wp_ajax_coinsnap_connection_handler', ['PMProGateway_coinsnap', 'coinsnapConnectionHandler'] );
+                    add_action('wp_ajax_coinsnappmpro_connection_handler', ['PMProGateway_coinsnap', 'coinsnapConnectionHandler'] );
                     add_action('wp_ajax_pmpro_btcpay_server_apiurl_handler', ['PMProGateway_coinsnap', 'btcpayApiUrlHandler']);
                     add_filter('pre_update_option_pmpro_btcpay_server_url', ['PMProGateway_coinsnap', 'noteBtcpayUrlChange'], 10, 2);
                     add_filter('pre_update_option_pmpro_coinsnap_api_key', ['PMProGateway_coinsnap', 'keepStoredApiKey'], 10, 3);
@@ -455,7 +455,7 @@ use Coinsnap\Client\Webhook;
             
             <tr class="gateway">
                 <th scope="row" valign="top"><label for="coinsnap_autoredirect"><?php esc_html_e('Redirect after payment', 'coinsnap-for-paid-memberships-pro' );?>:</label></th>
-                <td><input type="checkbox"<?php echo ($values['coinsnap_autoredirect']<1)? '' : ' checked="checked"';?> id="coinsnap_autoredirect" name="coinsnap_autoredirect" value="1" class="regular-text code" /></td></tr>
+                <td><input type="checkbox"<?php echo self::autoRedirect() ? ' checked="checked"' : '';?> id="coinsnap_autoredirect" name="coinsnap_autoredirect" value="1" class="regular-text code" /></td></tr>
             <tr class="gateway">
                 <th scope="row" valign="top"><label for="coinsnap_returnurl"><?php esc_html_e('Return URL after payment', 'coinsnap-for-paid-memberships-pro' );?>:</label></th>
                 <td><input type="text" id="coinsnap_returnurl" name="coinsnap_returnurl" value="<?php echo esc_attr($values['coinsnap_returnurl'])?>" class="regular-text code" /></td>
@@ -627,7 +627,7 @@ use Coinsnap\Client\Webhook;
                 // Order data and the member's details. The plugin has no setting for customer data, so they are always sent.
                 $metadata = $this->coinsnappmpro_invoiceMetadata($order, $buyerEmail, $buyerName);
                             
-                $redirectAutomatically = (pmpro_getOption( 'coinsnap_autoredirect') > 0 )? true : false;
+                $redirectAutomatically = self::autoRedirect();
                 $walletMessage = '';
                 
                 if($this->get_payment_provider() === 'btcpay' && $currency !== 'BTC'){
@@ -768,6 +768,8 @@ use Coinsnap\Client\Webhook;
                 'taxTotal' => $tax > 0 ? $tax : null,
                 'platform' => 'paidmembershipspro',
                 'pluginVersion' => COINSNAPPMPRO_PLUGIN_VERSION,
+                'plugin' => 'coinsnap-for-paid-memberships-pro',
+                'wpVersion' => get_bloginfo('version'),
                 'language' => function_exists('determine_locale') ? determine_locale() : get_locale(),
             ]);
         }
@@ -801,8 +803,21 @@ use Coinsnap\Client\Webhook;
             return (self::get_payment_provider() === 'btcpay')? pmpro_getOption( 'btcpay_server_url') : COINSNAP_SERVER_URL;
         }
                 
+        /** Redirect after payment: on by default, off only once the setting was saved unchecked. */
+        public static function autoRedirect(): bool {
+            $saved = get_option('pmpro_coinsnap_autoredirect', null);
+            return $saved === null ? true : ((int) $saved > 0);
+        }
+
         public static function getButtonText() {
-            return (self::get_payment_provider() === 'btcpay')? pmpro_getOption( 'btcpay_button_text') : pmpro_getOption( 'coinsnap_button_text');
+            $text = (self::get_payment_provider() === 'btcpay')? pmpro_getOption( 'btcpay_button_text') : pmpro_getOption( 'coinsnap_button_text');
+            // Never saved yet: the settings page shows this default, so the checkout button uses it too.
+            if (!is_string($text) || trim($text) === '') {
+                $text = (self::get_payment_provider() === 'btcpay')
+                    ? __('BTCPay server (Bitcoin)', 'coinsnap-for-paid-memberships-pro')
+                    : __('Coinsnap (Bitcoin + Lightning)', 'coinsnap-for-paid-memberships-pro');
+            }
+            return $text;
         }
 	
         //  =============================== WEBHOOKS =======================================
